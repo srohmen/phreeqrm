@@ -4366,6 +4366,37 @@ PhreeqcRM::Int2IrmResult(int i, bool positive_ok)
 	return return_value;
 }
 
+void PhreeqcRM::setTargetSaturationIndices(const CellIDtoSIs& newSaturationIndices)
+{
+    IPhreeqcPhast * worker = this->GetWorkers()[0];
+    std::map<int, cxxPPassemblage>& cellIDtoPhaseMap =
+            worker->Get_PhreeqcPtr()->Get_Rxn_pp_assemblage_map();
+
+    const int n = this->mpi_myself;
+    const int startCell = this->start_cell[n];
+    const int endCell = this->end_cell[n];
+
+    for (CellIDtoSIs::const_iterator cellIt = newSaturationIndices.begin();
+         cellIt != newSaturationIndices.end(); cellIt++)
+    {
+        const int cellID = cellIt->first;
+        const PhaseNameToSI& newSIs = cellIt->second;
+
+        cxxPPassemblage& phaseAssemblage = cellIDtoPhaseMap.at(cellID);
+        std::map<std::string, cxxPPassemblageComp>& compMap =
+                phaseAssemblage.Get_pp_assemblage_comps();
+
+        for(PhaseNameToSI::const_iterator phaseIt = newSIs.begin();
+            phaseIt != newSIs.end(); ++phaseIt)
+        {
+            const std::string& phaseName = phaseIt->first;
+            const double& newSI = phaseIt->second;
+            cxxPPassemblageComp& comp = compMap.at(phaseName);
+            comp.Set_si(newSI);
+        }
+    }
+}
+
 /* ---------------------------------------------------------------------- */
 IRM_RESULT
 PhreeqcRM::LoadDatabase(const std::string &database)

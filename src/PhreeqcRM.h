@@ -3644,6 +3644,12 @@ Called by root and (or) workers; only root writes to the log file.
 	static void                               FileRename(const std::string &temp_name, const std::string &name,
 		                                           const std::string &backup_name);
 	static IRM_RESULT                         Int2IrmResult(int r, bool positive_ok);
+
+
+    typedef std::map<std::string, double> PhaseNameToSI;
+    typedef std::map<int, PhaseNameToSI> CellIDtoSIs;
+    void setTargetSaturationIndices(const CellIDtoSIs& newSaturationIndices);
+
 protected:
 	IRM_RESULT                                CellInitialize(
 		                                          int i,
