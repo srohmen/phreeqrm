@@ -4372,10 +4372,6 @@ void PhreeqcRM::setTargetSaturationIndices(const CellIDtoSIs& newSaturationIndic
     std::map<int, cxxPPassemblage>& cellIDtoPhaseMap =
             worker->Get_PhreeqcPtr()->Get_Rxn_pp_assemblage_map();
 
-    const int n = this->mpi_myself;
-    const int startCell = this->start_cell[n];
-    const int endCell = this->end_cell[n];
-
     for (CellIDtoSIs::const_iterator cellIt = newSaturationIndices.begin();
          cellIt != newSaturationIndices.end(); cellIt++)
     {
