@@ -4366,30 +4366,29 @@ PhreeqcRM::Int2IrmResult(int i, bool positive_ok)
 	return return_value;
 }
 
-void PhreeqcRM::setTargetSaturationIndices(const CellIDtoSIs& newSaturationIndices)
+void PhreeqcRM::setTargetSaturationIndices(const std::vector<std::string>& phaseNames,
+                                           const std::vector<double>& newSaturationIndices)
 {
     IPhreeqcPhast * worker = this->GetWorkers()[0];
     std::map<int, cxxPPassemblage>& cellIDtoPhaseMap =
             worker->Get_PhreeqcPtr()->Get_Rxn_pp_assemblage_map();
 
-    for (CellIDtoSIs::const_iterator cellIt = newSaturationIndices.begin();
-         cellIt != newSaturationIndices.end(); cellIt++)
-    {
-        const int cellID = cellIt->first;
-        const PhaseNameToSI& newSIs = cellIt->second;
+    const size_t nPhases = phaseNames.size();
 
-        cxxPPassemblage& phaseAssemblage = cellIDtoPhaseMap.at(cellID);
+    for(size_t i = newSaturationIndices.size();
+         i < newSaturationIndices.size(); i++)
+    {
+        const int iPhase = i / nPhases;
+        const int iCell = i % nPhases;
+        const std::string& phaseName = phaseNames[iPhase];
+        const double& newSI = newSaturationIndices[i];
+
+        cxxPPassemblage& phaseAssemblage = cellIDtoPhaseMap.at(iCell);
         std::map<std::string, cxxPPassemblageComp>& compMap =
                 phaseAssemblage.Get_pp_assemblage_comps();
 
-        for(PhaseNameToSI::const_iterator phaseIt = newSIs.begin();
-            phaseIt != newSIs.end(); ++phaseIt)
-        {
-            const std::string& phaseName = phaseIt->first;
-            const double& newSI = phaseIt->second;
-            cxxPPassemblageComp& comp = compMap.at(phaseName);
-            comp.Set_si(newSI);
-        }
+        cxxPPassemblageComp& comp = compMap.at(phaseName);
+        comp.Set_si(newSI);
     }
 }
 
