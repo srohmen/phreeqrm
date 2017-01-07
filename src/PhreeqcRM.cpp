@@ -4377,13 +4377,15 @@ void PhreeqcRM::setTargetSaturationIndices(const std::vector<std::string>& phase
 
     for(size_t i = 0; i < newSaturationIndices.size(); i++)
     {
-        const int iCell = i / nPhases;
+        const int iLocalCell = i / nPhases;
         const int iPhase = i % nPhases;
 
         const std::string& phaseName = phaseNames[iPhase];
         const double& newSI = newSaturationIndices[i];
 
-        cxxPPassemblage& phaseAssemblage = cellIDtoPhaseMap.at(iCell);
+        const int iGlobalCell = iLocalCell + start_cell[mpi_myself];
+
+        cxxPPassemblage& phaseAssemblage = cellIDtoPhaseMap.at(iGlobalCell);
         std::map<std::string, cxxPPassemblageComp>& compMap =
                 phaseAssemblage.Get_pp_assemblage_comps();
 
