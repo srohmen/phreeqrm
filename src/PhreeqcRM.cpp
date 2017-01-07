@@ -4375,11 +4375,11 @@ void PhreeqcRM::setTargetSaturationIndices(const std::vector<std::string>& phase
 
     const size_t nPhases = phaseNames.size();
 
-    for(size_t i = newSaturationIndices.size();
-         i < newSaturationIndices.size(); i++)
+    for(size_t i = 0; i < newSaturationIndices.size(); i++)
     {
-        const int iPhase = i / nPhases;
-        const int iCell = i % nPhases;
+        const int iCell = i / nPhases;
+        const int iPhase = i % nPhases;
+
         const std::string& phaseName = phaseNames[iPhase];
         const double& newSI = newSaturationIndices[i];
 
