@@ -97,7 +97,7 @@ enum {
 } /* MPI_METHOD */;
 
 /**
- * @mainpage PhreeqcRM Library Documentation (3.3.9-11951)
+ * @mainpage PhreeqcRM Library Documentation (3.3.10-12220)
  *
  *  @htmlonly
  *  <table>

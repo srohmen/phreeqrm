@@ -2,7 +2,7 @@
 # Process this file with autoconf to produce a configure script.
 
 AC_PREREQ([2.61])
-AC_INIT([PhreeqcRM], [3.3.9-11951], [dlpark@usgs.gov])
+AC_INIT([PhreeqcRM], [3.3.10-12220], [dlpark@usgs.gov])
 AC_CONFIG_AUX_DIR([config])
 AC_CONFIG_MACRO_DIR([m4])
 
