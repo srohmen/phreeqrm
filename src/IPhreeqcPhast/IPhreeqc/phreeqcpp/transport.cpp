@@ -2003,6 +2003,8 @@ find_J(int icell, int jcell, LDBLE mixf, LDBLE DDt, int stagnant)
 
 	V_M = V_M_il = NULL;
 	/* check for immediate return and interlayer diffusion calcs... */
+	J_ij_count_spec = 0;
+	J_ij_sum = 0.0;
 	if (interlayer_Dflag)
 	{
 		il_calcs = 1;
@@ -2317,8 +2319,6 @@ find_J(int icell, int jcell, LDBLE mixf, LDBLE DDt, int stagnant)
 		}
 	}
 	/* diffuse... */
-	J_ij_count_spec = 0;
-	J_ij_sum = 0.0;
 	/*
 	 * malloc sufficient space...
 	 */
