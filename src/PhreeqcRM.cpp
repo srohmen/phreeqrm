@@ -7672,7 +7672,7 @@ PhreeqcRM::RunCellsThread(int n)
 					input << "  -cells      " << i << "\n";
 					input << "END" << "\n";
 
-                    std::cout << "STARTING CELL: " << i << std::endl;
+                    // std::cout << "STARTING CELL: " << i << std::endl;
 					if (phast_iphreeqc_worker->RunString(input.str().c_str()) != 0)
 					{
 						this->ErrorMessage(phast_iphreeqc_worker->GetErrorString());

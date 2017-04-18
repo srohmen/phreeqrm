@@ -4,6 +4,7 @@
 #include <iostream>
 #include <fstream>
 #include <sstream>
+#include <iomanip>
 
 #include "Utils.h"
 #include "Phreeqc.h"
@@ -697,6 +698,31 @@ run_as_cells(void)
 	for ( ; it != run_info.Get_cells().Get_numbers().end(); it++)
 	{
 		int i = *it;
+
+        {
+            const std::set < int > & cells = run_info.Get_cells().Get_numbers();
+            std::set < int >::const_iterator first = cells.begin();
+            std::set < int >::const_iterator last = cells.end();
+            --last;
+
+            const int firstCell = *first;
+            const int lastCell = *last;
+            const int nCells = lastCell - firstCell;
+
+            const size_t nMessages = 10;
+            if(nCells > nMessages)
+            {
+                const size_t step = nCells / nMessages;
+                const size_t pos = i - firstCell;
+                if(pos % step == 0)
+                {
+                    const double percentage = 100 * (double)(pos) / (double)nCells;
+                    std::cout << "Done " << std::fixed << std::setprecision(1)
+                              << percentage << " %. Starting cell: " << i << std::endl;
+                }
+            }
+        }
+
 		if (i < 0) continue;
 		if (Utilities::Rxn_find(Rxn_solution_map, i) == NULL
 			&& Utilities::Rxn_find(Rxn_mix_map, i) == NULL)
