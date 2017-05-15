@@ -3996,6 +3996,15 @@ read_phases(void)
 				return_value = j;
 				break;
 			}
+			if (j == OPTION)
+			{
+				parse_error++;
+				error_string = sformatf("Expecting equation for phase %s.", token);
+				error_msg(error_string, CONTINUE);
+				error_msg("Parsing equation.", CONTINUE);
+				error_msg(line_save, CONTINUE);
+				break;
+			}
 			if (parse_eq(line, &next_elt, association) == ERROR)
 			{
 				parse_error++;
@@ -5699,8 +5708,31 @@ read_solution(void)
 		case 2:				/* density */
 		case 3:
 			{
-				sscanf(next_char, SCANFORMAT, &dummy);
-				temp_solution.Set_density(dummy);
+				copy_token(token, &next_char);
+				if (sscanf(token.c_str(), SCANFORMAT, &dummy) != 1)
+				{
+						error_msg("Expecting numeric value for density.", PHRQ_io::OT_CONTINUE);
+						error_msg(line_save, PHRQ_io::OT_CONTINUE);
+						input_error++;
+				}
+				else
+				{
+					temp_solution.Set_density(dummy);
+				}
+				int j = copy_token(token, &next_char);
+				if (j != EMPTY)
+				{
+					if (token[0] != 'c' && token[0] != 'C')
+					{
+						error_msg("Only option following density is c[alculate].", PHRQ_io::OT_CONTINUE);
+						error_msg(line_save, PHRQ_io::OT_CONTINUE);
+						input_error++;
+					}
+					else
+					{
+						isoln_ptr->Set_calc_density(true);
+					}
+				}
 			}
 			break;
 		case 4:				/* units */
@@ -7975,6 +8007,7 @@ read_title(void)
 		}
 		strcat(title_x, line);
 	}
+	last_title_x = title_x;
 	return (return_value);
 }
 
