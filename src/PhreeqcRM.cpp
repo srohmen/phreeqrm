@@ -4366,32 +4366,71 @@ PhreeqcRM::Int2IrmResult(int i, bool positive_ok)
 	return return_value;
 }
 
-void PhreeqcRM::setTargetSaturationIndices(const std::vector<std::string>& phaseNames,
-                                           const std::vector<double>& newSaturationIndices)
+struct ChangeSI
 {
-    IPhreeqcPhast * worker = this->GetWorkers()[0];
+    typedef double ModifyType;
+    void operator()(cxxPPassemblageComp& comp, const ModifyType& value) const
+    {
+        comp.Set_si(value);
+    }
+};
+
+template<typename Func>
+static void modifyCellsAssemblage(IPhreeqcPhast * worker, const size_t startCell,
+                                  const std::vector<std::string>& phaseNames,
+                                  const std::vector<typename Func::ModifyType>& newValues,
+                                  const Func& func)
+{
+
     std::map<int, cxxPPassemblage>& cellIDtoPhaseMap =
             worker->Get_PhreeqcPtr()->Get_Rxn_pp_assemblage_map();
 
     const size_t nPhases = phaseNames.size();
 
-    for(size_t i = 0; i < newSaturationIndices.size(); i++)
+
+    for(size_t i = 0; i < newValues.size(); i++)
     {
         const int iLocalCell = i / nPhases;
         const int iPhase = i % nPhases;
 
         const std::string& phaseName = phaseNames[iPhase];
-        const double& newSI = newSaturationIndices[i];
+        const double& newValue = newValues[i];
 
-        const int iGlobalCell = iLocalCell + start_cell[mpi_myself];
+        const int iGlobalCell = iLocalCell + startCell;
 
         cxxPPassemblage& phaseAssemblage = cellIDtoPhaseMap.at(iGlobalCell);
         std::map<std::string, cxxPPassemblageComp>& compMap =
                 phaseAssemblage.Get_pp_assemblage_comps();
 
         cxxPPassemblageComp& comp = compMap.at(phaseName);
-        comp.Set_si(newSI);
+        func(comp, newValue);
+
     }
+}
+
+void PhreeqcRM::setTargetSaturationIndices(const std::vector<std::string>& phaseNames,
+                                           const std::vector<double>& newSaturationIndices)
+{
+    IPhreeqcPhast * worker = this->GetWorkers()[0];
+    modifyCellsAssemblage(worker, start_cell[mpi_myself],
+                          phaseNames, newSaturationIndices, ChangeSI());
+}
+
+struct ChangeDissolveOnly
+{
+    typedef unsigned char ModifyType;
+    void operator()(cxxPPassemblageComp& comp, const ModifyType& value) const
+    {
+        comp.Set_dissolve_only(value);
+    }
+};
+
+void PhreeqcRM::setDissolveOnlyFlags(const std::vector<std::string> &phaseNames,
+                                     const std::vector<unsigned char> &newDissolveOnlyFlags)
+{
+    IPhreeqcPhast * worker = this->GetWorkers()[0];
+    modifyCellsAssemblage(worker, start_cell[mpi_myself],
+                          phaseNames, newDissolveOnlyFlags, ChangeDissolveOnly());
 }
 
 /* ---------------------------------------------------------------------- */

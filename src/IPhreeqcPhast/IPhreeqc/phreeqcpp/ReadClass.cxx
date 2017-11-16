@@ -709,7 +709,7 @@ run_as_cells(void)
             const int lastCell = *last;
             const int nCells = lastCell - firstCell;
 
-            const size_t nMessages = 10;
+            const size_t nMessages = 100;
             if(nCells > nMessages)
             {
                 const size_t step = nCells / nMessages;

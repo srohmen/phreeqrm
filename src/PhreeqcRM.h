@@ -3648,6 +3648,9 @@ Called by root and (or) workers; only root writes to the log file.
     void setTargetSaturationIndices(const std::vector<std::string>& phaseNames,
                                     const std::vector<double>& newSaturationIndices);
 
+    void setDissolveOnlyFlags(const std::vector<std::string>& phaseNames,
+                              const std::vector<unsigned char>& newDissolveOnlyFlags);
+
 protected:
 	IRM_RESULT                                CellInitialize(
 		                                          int i,
