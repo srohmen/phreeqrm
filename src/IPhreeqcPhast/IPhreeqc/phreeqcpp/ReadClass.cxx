@@ -709,14 +709,14 @@ run_as_cells(void)
             const int lastCell = *last;
             const int nCells = lastCell - firstCell;
 
-            const size_t nMessages = 100;
-            if(nCells > nMessages)
+            const size_t nMessages = 5;
+            if(nCells > 100)
             {
                 const size_t step = nCells / nMessages;
                 const size_t pos = i - firstCell;
                 if(pos % step == 0)
                 {
-                    const double percentage = 100 * (double)(pos) / (double)nCells;
+                    const double percentage = 100.0 * (double)(pos) / (double)nCells;
                     std::cout << "Done " << std::fixed << std::setprecision(1)
                               << percentage << " %. Starting cell: " << i << std::endl;
                 }

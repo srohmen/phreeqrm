@@ -5,6 +5,7 @@
 #error "Cannot define both USE_OPENMP and USE_MPI at the same time."
 #endif
 #ifdef USE_MPI
+#include <mpi.h>
 #define CLOCK() MPI_Wtime()
 #elif defined(USE_OPENMP)
 #define CLOCK() omp_get_wtime()
@@ -2954,62 +2955,83 @@ PhreeqcRM::GetSelectedOutput(std::vector<double> &so)
 			if (this->SetCurrentSelectedOutputUserNumber(n_user) < 0)
 				this->ErrorHandler(IRM_INVALIDARG, "Selected output not found");;
 			int ncol = this->GetSelectedOutputColumnCount();
-			int local_start_cell = 0;
+
 			std::vector<double> dbuffer;
 
 			// fill with INACTIVE_CELL_VALUE
 			if (mpi_myself == 0)
 			{
-				so.resize(this->nxyz * ncol);
+                so.resize(this->nxyz * ncol, -1.23);
 			}
-			for (int n = 0; n < this->mpi_tasks; n++)
-			{
-				int nrow;
-				if (this->mpi_myself == n)
-				{
-					if (this->mpi_myself == 0)
-					{
-						it->second.Doublize(nrow, ncol, dbuffer);
-					}
-					else
-					{
-						it->second.Doublize(nrow, ncol, dbuffer);
-						int length[2];
-						length[0] = nrow;
-						length[1] = ncol;
-						MPI_Send(length, 2, MPI_INT, 0, 0, phreeqcrm_comm);
-						MPI_Send(&dbuffer.front(), nrow*ncol, MPI_DOUBLE, 0, 0, phreeqcrm_comm);
-					}
 
-				}
-				else if (this->mpi_myself == 0)
-				{
-					MPI_Status mpi_status;
-					int length[2];
-					MPI_Recv(length, 2, MPI_INT, n, 0, phreeqcrm_comm, &mpi_status);
-					nrow = length[0];
-					ncol = length[1];
-					dbuffer.resize(nrow*ncol);
-					MPI_Recv(&dbuffer.front(), nrow*ncol, MPI_DOUBLE, n, 0, phreeqcrm_comm, &mpi_status);
-				}
-				if (mpi_myself == 0)
-				{
-					// Now write data from the process to so
-					for (int icol = 0; icol < ncol; icol++)
-					{
-						for (int irow = 0; irow < nrow; irow++)
-						{
-							int ichem = local_start_cell + (int) irow;
-							for (size_t k = 0; k < backward_mapping[ichem].size(); k++)
-							{
-								int ixyz = backward_mapping[ichem][k];
-								so[icol*this->nxyz + ixyz] = dbuffer[icol*nrow + irow];
-							}
-						}
-					}
-					local_start_cell += nrow;
-				}
-			}
+
+            int nrowLocal;
+            it->second.Doublize(nrowLocal, ncol, dbuffer);
+
+            // std::cerr << mpi_myself << "\t" << nrowLocal << "\t" << ncol << std::endl;
+
+
+            std::vector<int> allLength(mpi_tasks * 2);
+
+            int length[2];
+            length[0] = nrowLocal;
+            length[1] = ncol;
+            MPI_Gather(length, 2, MPI_INT, allLength.data(), 2, MPI_INT, 0, phreeqcrm_comm);
+
+            std::vector<int> recvCounts(mpi_tasks);
+            std::vector<int> displ(mpi_tasks);
+            int absPos = 0;
+            for(size_t iProc = 0; iProc < mpi_tasks; ++iProc)
+            {
+                const size_t srcIndex = iProc * 2;
+                const int localSize = allLength[srcIndex] * allLength[srcIndex+1] ;
+                recvCounts[iProc] = localSize;
+                displ[iProc] = absPos;
+
+                absPos += localSize;
+            }
+
+            std::vector<double> recieveBuffer(so.size());
+            MPI_Gatherv(dbuffer.data(), dbuffer.size(), MPI_DOUBLE,
+                        recieveBuffer.data(), recvCounts.data(), displ.data(), MPI_DOUBLE,
+                        0, phreeqcrm_comm );
+
+
+            if (mpi_myself == 0)
+            {
+                // Now write data from the process to so
+                // so data are sorted by cell (i.e. cells are consecutive)
+
+                int recieveStartCell = 0;
+                int globalStartCell = 0;
+
+                for (int iProc = 0; iProc < mpi_tasks; iProc++)
+                {
+                    const int recCountLocal = recvCounts[iProc];
+                    const int nrow = recCountLocal / ncol;
+
+
+                    for (int iCol = 0; iCol < ncol; iCol++)
+                    {
+                        const int cellOffset = recieveStartCell + iCol * nrow;
+                        for (int iCell = 0; iCell < nrow; iCell++)
+                        {
+                            int ichem = globalStartCell + iCell;
+                            for (size_t k = 0; k < backward_mapping[ichem].size(); k++)
+                            {
+                                const int ixyz = backward_mapping[ichem][k];
+                                const size_t iDst = iCol * nxyz + ixyz;
+                                const size_t iSrc = cellOffset + iCell;
+                                so[iDst] = recieveBuffer[iSrc];
+                            }
+                        }
+                    }
+
+                    recieveStartCell += recCountLocal;
+                    globalStartCell += nrow;
+                }
+            }
+
 		}
 		catch (...)
 		{
