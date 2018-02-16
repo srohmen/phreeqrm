@@ -37,6 +37,10 @@ public:
 	void Set_end_cell(int i) {this->end_cell = i;}
 	int Get_end_cell(void) {return this->end_cell;}
 	std::vector < double > & Get_cell_clock_times(void) {return this->cell_clock_times;}
+
+
+    std::map< int, CSelectedOutput > CSelectedOutputMap;
+
 protected:
 	friend class IPhreeqcPhastLib;
 	friend class PhreeqcRM;
@@ -48,7 +52,7 @@ protected:
 	int end_cell;
 	std::ostringstream * out_stream;
 	std::ostringstream * punch_stream;
-	std::map< int, CSelectedOutput > CSelectedOutputMap;
+
 	double thread_clock_time;
 	std::vector<double> cell_clock_times;
 	double standard_clock_time;

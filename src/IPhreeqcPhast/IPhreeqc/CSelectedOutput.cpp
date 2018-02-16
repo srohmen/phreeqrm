@@ -363,7 +363,7 @@ void CSelectedOutput::DeSerialize(
 void CSelectedOutput::Doublize(
 	int &nrow,
 	int &ncol,
-	std::vector < double > &doubles)
+    std::vector < double > &doubles) const
 {
 	nrow = (int) this->m_nRowCount;
 	ncol = (int) this->m_vecVarHeadings.size();

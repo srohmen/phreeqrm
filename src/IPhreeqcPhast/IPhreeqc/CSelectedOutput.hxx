@@ -52,7 +52,7 @@ public:
 	void Doublize(
 		int &nrow,
 		int &ncol,
-		std::vector < double > &doubles);
+        std::vector < double > &doubles) const;
 
 #if defined(_DEBUG)
 	void Dump(const char* heading);
