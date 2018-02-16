@@ -545,7 +545,7 @@ status = phreeqc_rm.GetConcentrations(c);
 @par MPI:
 Called by root, workers must be in the loop of @ref MpiWorker.
  */
-	IRM_RESULT                                GetConcentrations(std::vector<double> &c);
+        virtual IRM_RESULT                   GetConcentrations(std::vector<double> &c);
 /**
 Returns the file name of the database. Should be called after @ref LoadDatabase.
 @retval std::string      The file name defined in @ref LoadDatabase.
@@ -1108,7 +1108,7 @@ for (int isel = 0; isel < phreeqc_rm.GetSelectedOutputCount(); isel++)
 @par MPI:
 Called by root, workers must be in the loop of @ref MpiWorker.
  */
-	IRM_RESULT                                GetSelectedOutput(std::vector<double> &so);
+        virtual IRM_RESULT                       GetSelectedOutput(std::vector<double> &so);
 /**
 Returns the number of columns in the current selected-output definition.
 @ref SetCurrentSelectedOutputUserNumber specifies which of the selected-output definitions is used.
@@ -3690,7 +3690,7 @@ protected:
 	void                                      ScatterNchem(std::vector<int> &source, std::vector<int> &destination);
 	IRM_RESULT                                SetChemistryFileName(const char * prefix = NULL);
 	IRM_RESULT                                SetDatabaseFileName(const char * db = NULL);
-	void                                      SetEndCells(void);
+        virtual void                                      SetEndCells(void);
 	void                                      SetEndCellsHeterogeneous(void);
 	double                                    TimeStandardTask(void);
 	IRM_RESULT                                TransferCells(cxxStorageBin &t_bin, int old, int nnew);
