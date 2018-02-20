@@ -545,7 +545,7 @@ status = phreeqc_rm.GetConcentrations(c);
 @par MPI:
 Called by root, workers must be in the loop of @ref MpiWorker.
  */
-        virtual IRM_RESULT                   GetConcentrations(std::vector<double> &c);
+        IRM_RESULT                   GetConcentrations(std::vector<double> &c);
 /**
 Returns the file name of the database. Should be called after @ref LoadDatabase.
 @retval std::string      The file name defined in @ref LoadDatabase.
@@ -1108,7 +1108,7 @@ for (int isel = 0; isel < phreeqc_rm.GetSelectedOutputCount(); isel++)
 @par MPI:
 Called by root, workers must be in the loop of @ref MpiWorker.
  */
-        virtual IRM_RESULT                       GetSelectedOutput(std::vector<double> &so);
+        IRM_RESULT                       GetSelectedOutput(std::vector<double> &so);
 /**
 Returns the number of columns in the current selected-output definition.
 @ref SetCurrentSelectedOutputUserNumber specifies which of the selected-output definitions is used.
@@ -3651,6 +3651,7 @@ Called by root and (or) workers; only root writes to the log file.
     void setDissolveOnlyFlags(const std::vector<std::string>& phaseNames,
                               const std::vector<unsigned char>& newDissolveOnlyFlags);
 
+    void transferToNewCells(std::vector<int>& start_cell_new, std::vector<int>& end_cell_new);
 protected:
 	IRM_RESULT                                CellInitialize(
 		                                          int i,
@@ -3667,9 +3668,9 @@ protected:
 		                                           std::vector<double> &t_in, std::vector<double> &p_in);
 	IPhreeqc *                                Concentrations2UtilityNoH2O(std::vector<double> &c_in,
 		                                           std::vector<double> &t_in, std::vector<double> &p_in);
-	void                                      Concentrations2Solutions(int n, std::vector<double> &c);
-	void                                      Concentrations2SolutionsH2O(int n, std::vector<double> &c);
-	void                                      Concentrations2SolutionsNoH2O(int n, std::vector<double> &c);
+    void                                      Concentrations2Solutions(int n, const std::vector<double> &c);
+    void                                      Concentrations2SolutionsH2O(int n, const std::vector<double> &c);
+    void                                      Concentrations2SolutionsNoH2O(int n, const std::vector<double> &c);
 	void                                      cxxSolution2concentration(cxxSolution * cxxsoln_ptr, std::vector<double> & d, double v, double dens);
 	void                                      cxxSolution2concentrationH2O(cxxSolution * cxxsoln_ptr, std::vector<double> & d, double v, double dens);
 	void                                      cxxSolution2concentrationNoH2O(cxxSolution * cxxsoln_ptr, std::vector<double> & d, double v, double dens);
@@ -3690,7 +3691,7 @@ protected:
 	void                                      ScatterNchem(std::vector<int> &source, std::vector<int> &destination);
 	IRM_RESULT                                SetChemistryFileName(const char * prefix = NULL);
 	IRM_RESULT                                SetDatabaseFileName(const char * db = NULL);
-        virtual void                                      SetEndCells(void);
+    void                                      SetEndCells(void);
 	void                                      SetEndCellsHeterogeneous(void);
 	double                                    TimeStandardTask(void);
 	IRM_RESULT                                TransferCells(cxxStorageBin &t_bin, int old, int nnew);

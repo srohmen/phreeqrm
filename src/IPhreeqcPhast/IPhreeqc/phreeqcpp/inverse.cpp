@@ -3,7 +3,7 @@
 #include "Utils.h"
 #include "Solution.h"
 #include "SolutionIsotope.h"
-
+#include "ISolution.h"
 
 #define MAX_MODELS 20
 #define MIN_TOTAL_INVERSE 1e-14

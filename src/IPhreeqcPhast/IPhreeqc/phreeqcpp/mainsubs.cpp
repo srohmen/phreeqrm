@@ -12,6 +12,7 @@
 #include "SSassemblage.h"
 #include "cxxKinetics.h"
 #include "Solution.h"
+#include "ISolution.h"
 
 #if defined(WINDOWS) || defined(_WINDOWS)
 #include <windows.h>

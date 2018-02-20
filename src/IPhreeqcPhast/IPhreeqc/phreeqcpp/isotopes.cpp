@@ -1,7 +1,7 @@
 #include "Phreeqc.h"
 #include "phqalloc.h"
 #include "Solution.h"
-
+#include "ISolution.h"
 
 /* ---------------------------------------------------------------------- */
 int Phreeqc::

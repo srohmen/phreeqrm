@@ -14,7 +14,7 @@
 #include "cxxMix.h"
 #include "phqalloc.h"
 #include "Dictionary.h"
-
+#include "ISolution.h"
 
 //////////////////////////////////////////////////////////////////////
 // Construction/Destruction
@@ -134,13 +134,34 @@ cxxSolution::~cxxSolution()
 	delete this->initial_data;
 }
 
+void cxxSolution::Set_initial_data(const cxxISolution *id)
+{
+    if (this->initial_data != NULL)
+        delete this->initial_data;
+    this->initial_data = new cxxISolution(*id);
+}
+
+void cxxSolution::Create_initial_data()
+{
+    if (this->initial_data != NULL)
+        delete initial_data;
+    initial_data = new cxxISolution;
+}
+
+void cxxSolution::Destroy_initial_data()
+{
+    if (this->initial_data != NULL)
+        delete initial_data;
+    initial_data = NULL;
+}
+
 void
 cxxSolution::dump_xml(std::ostream & s_oss, unsigned int indent) const
 {
-	unsigned int i;
-	s_oss.precision(DBL_DIG - 1);
-	std::string indent0(""), indent1("");
-	for (i = 0; i < indent; ++i)
+    unsigned int i;
+    s_oss.precision(DBL_DIG - 1);
+    std::string indent0(""), indent1("");
+    for (i = 0; i < indent; ++i)
 		indent0.append(Utilities::INDENT);
 	for (i = 0; i < indent + 1; ++i)
 		indent1.append(Utilities::INDENT);

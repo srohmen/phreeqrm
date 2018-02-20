@@ -8,6 +8,7 @@
 #include "Parser.h"
 #include "Solution.h"
 #include "phqalloc.h"
+#include "ISolution.h"
 
 cxxISolutionComp::cxxISolutionComp(PHRQ_io *io):
 PHRQ_base(io),

@@ -11,8 +11,9 @@
 #include "NameDouble.h"
 #include "PHRQ_base.h"
 #include "PHRQ_io.h"
-#include "ISolution.h"
+
 class cxxMix;
+class cxxISolution;
 
 class cxxSolution:public cxxNumKeyword
 {
@@ -71,24 +72,9 @@ class cxxSolution:public cxxNumKeyword
 	void Set_isotopes(const std::map < std::string, cxxSolutionIsotope > &iso ) {this->isotopes = iso;}	
 	cxxISolution *Get_initial_data()                    {return this->initial_data;}
 	const cxxISolution *Get_initial_data()const         {return this->initial_data;}
-	void Set_initial_data(const cxxISolution * id)
-	{
-		if (this->initial_data != NULL)
-			delete this->initial_data;
-		this->initial_data = new cxxISolution(*id);
-	}
-	void Create_initial_data()
-	{
-		if (this->initial_data != NULL)
-			delete initial_data;
-		initial_data = new cxxISolution;
-	}
-	void Destroy_initial_data()
-	{
-		if (this->initial_data != NULL)
-			delete initial_data;
-		initial_data = NULL;
-	}
+    void Set_initial_data(const cxxISolution * id);
+    void Create_initial_data();
+    void Destroy_initial_data();
 
 	void clear_totals()					{this->totals.clear();}
 	void clear_master_activity()    	{this->master_activity.clear();}

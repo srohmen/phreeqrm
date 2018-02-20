@@ -10,6 +10,8 @@
 #include "SS.h"
 #include "Solution.h"
 #include "cxxKinetics.h"
+#include "ISolution.h"
+
 /* ---------------------------------------------------------------------- */
 int Phreeqc::
 prep(void)

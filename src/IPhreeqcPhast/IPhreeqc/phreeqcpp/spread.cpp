@@ -3,6 +3,7 @@ typedef unsigned char boolean;
 #include "phqalloc.h"
 #include "Solution.h"
 #include "Utils.h"
+#include "ISolution.h"
 
 #define STRING 11
 #define NUMBER 12

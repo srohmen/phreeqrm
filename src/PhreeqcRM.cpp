@@ -990,7 +990,7 @@ PhreeqcRM::Collapse2Nchem(double *i_in, double *i_out)
 #endif
 /* ---------------------------------------------------------------------- */
 void
-PhreeqcRM::Concentrations2Solutions(int n, std::vector<double> &c)
+PhreeqcRM::Concentrations2Solutions(int n, const std::vector<double> &c)
 /* ---------------------------------------------------------------------- */
 {
 	this->phreeqcrm_error_string.clear();
@@ -1003,7 +1003,7 @@ PhreeqcRM::Concentrations2Solutions(int n, std::vector<double> &c)
 
 /* ---------------------------------------------------------------------- */
 void
-PhreeqcRM::Concentrations2SolutionsH2O(int n, std::vector<double> &c)
+PhreeqcRM::Concentrations2SolutionsH2O(int n, const std::vector<double> &c)
 /* ---------------------------------------------------------------------- */
 {
 	// assumes H2O, total H, total O, and charge are transported
@@ -1105,7 +1105,7 @@ PhreeqcRM::Concentrations2SolutionsH2O(int n, std::vector<double> &c)
 
 /* ---------------------------------------------------------------------- */
 void
-PhreeqcRM::Concentrations2SolutionsNoH2O(int n, std::vector<double> &c)
+PhreeqcRM::Concentrations2SolutionsNoH2O(int n, const std::vector<double> &c)
 /* ---------------------------------------------------------------------- */
 {
 	// assumes total H, total O, and charge are transported
@@ -2967,6 +2967,29 @@ PhreeqcRM::GetSelectedOutput(std::vector<double> &so)
 
             int nrowLocal;
             it->second.Doublize(nrowLocal, ncol, dbuffer);
+
+//            std::stringstream ss;
+//            ss << "selected output: " << mpi_myself << "\t" << nrowLocal << std::endl;
+//            for(size_t i = 0; i < dbuffer.size(); ++i)
+//            {
+//                ss << i << "\t" << dbuffer[i] << std::endl;
+//            }
+
+
+//            ss << "mapping: " << mpi_myself << std::endl;
+//            for(size_t i = 0; i < backward_mapping.size(); ++i)
+//            {
+//                ss << i << ":\t";
+
+//                const std::vector<int>& foo = backward_mapping[i];
+//                for(size_t j = 0; j < foo.size(); ++j)
+//                {
+//                     ss << "\t" << foo[j] << std::endl;
+//                }
+//            }
+
+//            std::cout << ss.str();
+
 
             // std::cerr << mpi_myself << "\t" << nrowLocal << "\t" << ncol << std::endl;
 
@@ -5316,200 +5339,7 @@ PhreeqcRM::RebalanceLoad(void)
 	{
 		try
 		{
-			std::vector<int> r_vector;
-			r_vector.push_back(0);
-
-			MPI_Bcast((void *) &start_cell_new.front(), mpi_tasks, MPI_INT, 0, phreeqcrm_comm);
-			MPI_Bcast((void *) &end_cell_new.front(), mpi_tasks, MPI_INT, 0, phreeqcrm_comm);
-
-			/*
-			*   Redefine columns
-			*/
-			int nnew = 0;
-			int old = 0;
-			int change = 0;
-			std::map< std::string, std::vector<int> > transfer_pair;
-			for (int k = 0; k < this->count_chemistry; k++)
-			{
-				while (k > end_cell[old])
-				{
-					old++;
-				}
-				while (k > end_cell_new[nnew])
-				{
-					nnew++;
-				}
-
-				if (old == nnew)
-					continue;
-				change++;
-				std::ostringstream key;
-				key << old << "#" << nnew;
-				std::map< std::string, std::vector<int> >::iterator tp_it = transfer_pair.find(key.str());
-				if (tp_it == transfer_pair.end())
-				{
-					std::vector<int> v;
-					v.push_back(old);
-					v.push_back(nnew);
-					transfer_pair[key.str()] = v;
-				}
-				transfer_pair[key.str()].push_back(k);
-			}
-			std::map< std::string, std::vector<int> >::iterator tp_it = transfer_pair.begin();
-
-			// Transfer cells
-			int transfers = 0;
-			for ( ; tp_it != transfer_pair.end(); tp_it++)
-			{
-				Serializer serial;
-				int pold = tp_it->second[0];
-				int pnew = tp_it->second[1];
-				// transfer cells from pold to pnew
-				try
-				{
-					if (this->mpi_myself == pold)
-					{
-						for (size_t i = 2; i < tp_it->second.size(); i++)
-						{
-							int k = tp_it->second[i];
-							serial.Serialize(*phast_iphreeqc_worker->Get_PhreeqcPtr(), k, k, false, false);
-						}
-						int total_size = (int) (serial.GetDictionary().GetDictionaryOss().str().size() * sizeof(char));
-						total_size += (int) (serial.GetInts().size() * sizeof(int));
-						total_size += (int) (serial.GetDoubles().size() * sizeof(double));
-						total_size += 1000;
-						int position=0;
-						char *buffer = new char[total_size];
-						MPI_Pack((void *)serial.GetDictionary().GetDictionaryOss().str().c_str(), (int) serial.GetDictionary().GetDictionaryOss().str().size(), 
-							MPI_CHAR, buffer, total_size, &position, MPI_COMM_WORLD);
-						MPI_Pack((void *)&(serial.GetInts()[0]), (int) serial.GetInts().size(), 
-							MPI_INT, buffer, total_size, &position, MPI_COMM_WORLD);
-						MPI_Pack((void *)&(serial.GetDoubles()[0]), (int) serial.GetDoubles().size(), 
-							MPI_DOUBLE, buffer, total_size, &position, MPI_COMM_WORLD);
-						int sizes[4];
-						sizes[0] = position;
-						sizes[1] = (int) serial.GetDictionary().GetDictionaryOss().str().size();
-						sizes[2] = (int) serial.GetInts().size();
-						sizes[3] = (int) serial.GetDoubles().size();
-						MPI_Send(&sizes, 4, MPI_INT, pnew, 0, MPI_COMM_WORLD);
-						MPI_Send(buffer, position, MPI_PACKED, pnew, 0, MPI_COMM_WORLD);
-						delete [] buffer;
-					}
-					else if (this->GetMpiMyself() == pnew)
-					{
-						MPI_Status mpi_status;
-						int sizes[4];
-						MPI_Recv(&sizes[0], 4, MPI_INT, pold, 0, MPI_COMM_WORLD, &mpi_status);
-
-						Serializer serial;
-						std::string  string_buffer;
-						string_buffer.resize(sizes[1]);
-						std::vector<int> ints;
-						ints.resize(sizes[2], 0);
-						std::vector<double> doubles;
-						doubles.resize(sizes[3],0.0);
-						char *buffer = new char[sizes[0]];
-						MPI_Recv((void *) buffer, sizes[0], MPI_PACKED, pold, 0, MPI_COMM_WORLD, &mpi_status);
-
-						int position = 0;
-						MPI_Unpack(buffer, sizes[0], &position, &(string_buffer[0]), sizes[1],
-							MPI_CHAR, MPI_COMM_WORLD);
-						MPI_Unpack(buffer, sizes[0], &position, &(ints[0]), sizes[2],
-							MPI_INT, MPI_COMM_WORLD);
-						MPI_Unpack(buffer, sizes[0], &position, &(doubles[0]), sizes[3],
-							MPI_DOUBLE, MPI_COMM_WORLD);
-
-						Dictionary dictionary(string_buffer);
-						IPhreeqcPhast * phast_iphreeqc_worker = this->workers[0];
-						serial.Deserialize(*phast_iphreeqc_worker->Get_PhreeqcPtr(), dictionary, ints, doubles);
-						delete [] buffer;
-					}
-					transfers++;
-				}
-				catch (...)
-				{
-					r_vector[0] = 1;
-				}		
-				// delete cells from pold
-				if (this->mpi_myself == pold && r_vector[0] == 0)
-				{
-					std::ostringstream del;
-					del << "DELETE; -cell\n";
-					for (size_t i = 2; i < tp_it->second.size(); i++)
-					{
-						del << tp_it->second[i] << "\n";
-
-					}
-					try
-					{
-						int status = phast_iphreeqc_worker->RunString(del.str().c_str());
-						if (status != 0)
-						{
-							this->ErrorMessage(phast_iphreeqc_worker->GetErrorString());
-						}
-						this->ErrorHandler(PhreeqcRM::Int2IrmResult(status, false), "RunString");
-					}
-					catch (...)
-					{
-						r_vector[0] = 1;
-					}
-				}
-
-				// Also need to tranfer UZ
-				if (this->partition_uz_solids)
-				{
-					std::ostringstream uz_dump;
-					if (this->mpi_myself == pold)
-					{
-						for (size_t i = 2; i < tp_it->second.size(); i++)
-						{
-							int k = tp_it->second[i];
-							phast_iphreeqc_worker->uz_bin.Remove_Solution(k);
-							phast_iphreeqc_worker->uz_bin.dump_raw(uz_dump, k, 0);
-							phast_iphreeqc_worker->uz_bin.Remove(k);
-						}
-					}
-					try
-					{
-						this->TransferCellsUZ(uz_dump, pold, pnew);
-					}
-					catch (...)
-					{
-						r_vector[0] = 1;
-					}
-				}
-
-				//The gather is sometimes slow for some reason
-				//this->HandleErrorsInternal(r_vector);
-				if (r_vector[0] != 0)
-					throw PhreeqcRMStop();
-			}
-			for (int i = 0; i < this->mpi_tasks; i++)
-			{
-				start_cell[i] = start_cell_new[i];
-				end_cell[i] = end_cell_new[i];
-			}
-			if (this->mpi_myself == 0)
-			{
-				//std::cerr << "          Cells shifted between processes     " << change << "\n";
-				std::ostringstream msg;
-				msg << "          Cells shifted between processes     " << change << "\n";
-				this->ScreenMessage(msg.str().c_str());
-			}
-			if (change > 0)
-			{
-				ScatterNchem(print_chem_mask_root, print_chem_mask_worker);
-				ScatterNchem(density_root, density_worker);
-				//ScatterNchem(tempc_root, tempc_worker);
-				ScatterNchem(porosity_root, porosity_worker);
-				ScatterNchem(rv_root, rv_worker);
-				//ScatterNchem(pressure_root, pressure_worker);
-				ScatterNchem(saturation_root, saturation_worker);
-				if (partition_uz_solids)
-				{
-					ScatterNchem(old_saturation_root, old_saturation_worker);
-				}
-			}
+            transferToNewCells(start_cell_new, end_cell_new);
 		}
 		catch (...)
 		{
@@ -5518,6 +5348,218 @@ PhreeqcRM::RebalanceLoad(void)
 	}
 	this->ErrorHandler(return_value, "PhreeqcRM::RebalanceLoad");
 }
+
+void PhreeqcRM::transferToNewCells(std::vector<int>& start_cell_new, std::vector<int>& end_cell_new)
+{
+//    std::stringstream ss;
+
+//    for(size_t i = 0; i < start_cell_new.size(); ++i)
+//    {
+//        ss << mpi_myself
+//           << "\t (" << start_cell[i] << " -> " << end_cell[i] << ")"
+//           << "\t (" << start_cell_new[i] << " -> " << end_cell_new[i] << ")"
+//           << std::endl;
+//    }
+//    std::cout << ss.str();
+
+    IPhreeqcPhast * phast_iphreeqc_worker = this->workers[0];
+
+    std::vector<int> r_vector;
+    r_vector.push_back(0);
+
+    MPI_Bcast((void *) &start_cell_new.front(), mpi_tasks, MPI_INT, 0, phreeqcrm_comm);
+    MPI_Bcast((void *) &end_cell_new.front(), mpi_tasks, MPI_INT, 0, phreeqcrm_comm);
+
+    /*
+*   Redefine columns
+*/
+    int nnew = 0;
+    int old = 0;
+    int change = 0;
+    std::map< std::string, std::vector<int> > transfer_pair;
+    for (int k = 0; k < this->count_chemistry; k++)
+    {
+        while (k > end_cell[old])
+        {
+            old++;
+        }
+        while (k > end_cell_new[nnew])
+        {
+            nnew++;
+        }
+
+        if (old == nnew)
+            continue;
+        change++;
+        std::ostringstream key;
+        key << old << "#" << nnew;
+        std::map< std::string, std::vector<int> >::iterator tp_it = transfer_pair.find(key.str());
+        if (tp_it == transfer_pair.end())
+        {
+            std::vector<int> v;
+            v.push_back(old);
+            v.push_back(nnew);
+            transfer_pair[key.str()] = v;
+        }
+        transfer_pair[key.str()].push_back(k);
+    }
+    std::map< std::string, std::vector<int> >::iterator tp_it = transfer_pair.begin();
+
+    // Transfer cells
+    int transfers = 0;
+    for ( ; tp_it != transfer_pair.end(); tp_it++)
+    {
+        Serializer serial;
+        int pold = tp_it->second[0];
+        int pnew = tp_it->second[1];
+        // transfer cells from pold to pnew
+        try
+        {
+            if (this->mpi_myself == pold)
+            {
+                for (size_t i = 2; i < tp_it->second.size(); i++)
+                {
+                    int k = tp_it->second[i];
+                    serial.Serialize(*phast_iphreeqc_worker->Get_PhreeqcPtr(), k, k, false, false);
+                }
+                int total_size = (int) (serial.GetDictionary().GetDictionaryOss().str().size() * sizeof(char));
+                total_size += (int) (serial.GetInts().size() * sizeof(int));
+                total_size += (int) (serial.GetDoubles().size() * sizeof(double));
+                total_size += 1000;
+                int position=0;
+                char *buffer = new char[total_size];
+                MPI_Pack((void *)serial.GetDictionary().GetDictionaryOss().str().c_str(), (int) serial.GetDictionary().GetDictionaryOss().str().size(),
+                         MPI_CHAR, buffer, total_size, &position, MPI_COMM_WORLD);
+                MPI_Pack((void *)&(serial.GetInts()[0]), (int) serial.GetInts().size(),
+                        MPI_INT, buffer, total_size, &position, MPI_COMM_WORLD);
+                MPI_Pack((void *)&(serial.GetDoubles()[0]), (int) serial.GetDoubles().size(),
+                        MPI_DOUBLE, buffer, total_size, &position, MPI_COMM_WORLD);
+                int sizes[4];
+                sizes[0] = position;
+                sizes[1] = (int) serial.GetDictionary().GetDictionaryOss().str().size();
+                sizes[2] = (int) serial.GetInts().size();
+                sizes[3] = (int) serial.GetDoubles().size();
+                MPI_Send(&sizes, 4, MPI_INT, pnew, 0, MPI_COMM_WORLD);
+                MPI_Send(buffer, position, MPI_PACKED, pnew, 0, MPI_COMM_WORLD);
+                delete [] buffer;
+            }
+            else if (this->GetMpiMyself() == pnew)
+            {
+                MPI_Status mpi_status;
+                int sizes[4];
+                MPI_Recv(&sizes[0], 4, MPI_INT, pold, 0, MPI_COMM_WORLD, &mpi_status);
+
+                Serializer serial;
+                std::string  string_buffer;
+                string_buffer.resize(sizes[1]);
+                std::vector<int> ints;
+                ints.resize(sizes[2], 0);
+                std::vector<double> doubles;
+                doubles.resize(sizes[3],0.0);
+                char *buffer = new char[sizes[0]];
+                MPI_Recv((void *) buffer, sizes[0], MPI_PACKED, pold, 0, MPI_COMM_WORLD, &mpi_status);
+
+                int position = 0;
+                MPI_Unpack(buffer, sizes[0], &position, &(string_buffer[0]), sizes[1],
+                        MPI_CHAR, MPI_COMM_WORLD);
+                MPI_Unpack(buffer, sizes[0], &position, &(ints[0]), sizes[2],
+                        MPI_INT, MPI_COMM_WORLD);
+                MPI_Unpack(buffer, sizes[0], &position, &(doubles[0]), sizes[3],
+                        MPI_DOUBLE, MPI_COMM_WORLD);
+
+                Dictionary dictionary(string_buffer);
+                IPhreeqcPhast * phast_iphreeqc_worker = this->workers[0];
+                serial.Deserialize(*phast_iphreeqc_worker->Get_PhreeqcPtr(), dictionary, ints, doubles);
+                delete [] buffer;
+            }
+            transfers++;
+        }
+        catch (...)
+        {
+            r_vector[0] = 1;
+        }
+        // delete cells from pold
+        if (this->mpi_myself == pold && r_vector[0] == 0)
+        {
+            std::ostringstream del;
+            del << "DELETE; -cell\n";
+            for (size_t i = 2; i < tp_it->second.size(); i++)
+            {
+                del << tp_it->second[i] << "\n";
+
+            }
+            try
+            {
+                int status = phast_iphreeqc_worker->RunString(del.str().c_str());
+                if (status != 0)
+                {
+                    this->ErrorMessage(phast_iphreeqc_worker->GetErrorString());
+                }
+                this->ErrorHandler(PhreeqcRM::Int2IrmResult(status, false), "RunString");
+            }
+            catch (...)
+            {
+                r_vector[0] = 1;
+            }
+        }
+
+        // Also need to tranfer UZ
+        if (this->partition_uz_solids)
+        {
+            std::ostringstream uz_dump;
+            if (this->mpi_myself == pold)
+            {
+                for (size_t i = 2; i < tp_it->second.size(); i++)
+                {
+                    int k = tp_it->second[i];
+                    phast_iphreeqc_worker->uz_bin.Remove_Solution(k);
+                    phast_iphreeqc_worker->uz_bin.dump_raw(uz_dump, k, 0);
+                    phast_iphreeqc_worker->uz_bin.Remove(k);
+                }
+            }
+            try
+            {
+                this->TransferCellsUZ(uz_dump, pold, pnew);
+            }
+            catch (...)
+            {
+                r_vector[0] = 1;
+            }
+        }
+
+        //The gather is sometimes slow for some reason
+        //this->HandleErrorsInternal(r_vector);
+        if (r_vector[0] != 0)
+            throw PhreeqcRMStop();
+    }
+    for (int i = 0; i < this->mpi_tasks; i++)
+    {
+        start_cell[i] = start_cell_new[i];
+        end_cell[i] = end_cell_new[i];
+    }
+    if (this->mpi_myself == 0)
+    {
+        //std::cerr << "          Cells shifted between processes     " << change << "\n";
+        std::ostringstream msg;
+        msg << "          Cells shifted between processes     " << change << "\n";
+        this->ScreenMessage(msg.str().c_str());
+    }
+    if (change > 0)
+    {
+        ScatterNchem(print_chem_mask_root, print_chem_mask_worker);
+        ScatterNchem(density_root, density_worker);
+        //ScatterNchem(tempc_root, tempc_worker);
+        ScatterNchem(porosity_root, porosity_worker);
+        ScatterNchem(rv_root, rv_worker);
+        //ScatterNchem(pressure_root, pressure_worker);
+        ScatterNchem(saturation_root, saturation_worker);
+        if (partition_uz_solids)
+        {
+            ScatterNchem(old_saturation_root, old_saturation_worker);
+        }
+    }
+}
+
 #else
 /* ---------------------------------------------------------------------- */
 void

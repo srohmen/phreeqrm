@@ -7,6 +7,7 @@
 #include "SSassemblage.h"
 #include "cxxKinetics.h"
 #include "Solution.h"
+#include "ISolution.h"
 
 #define ZERO_TOL 1.0e-30
 

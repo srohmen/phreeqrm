@@ -18,6 +18,7 @@
 #include "Solution.h"
 #include "SelectedOutput.h"
 #include "UserPunch.h"
+#include "ISolution.h"
 
 /* ---------------------------------------------------------------------- */
 int Phreeqc::
