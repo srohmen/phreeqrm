@@ -1691,7 +1691,7 @@ PhreeqcRM::CreateMapping(std::vector<int> &grid2chem)
 		}
 
 		// Distribute work with new count_chemistry
-		SetEndCells();
+        // SetEndCells();
 	}
 	catch (...)
 	{
