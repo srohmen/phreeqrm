@@ -7241,7 +7241,7 @@ PhreeqcRM::RunCells()
 		// Rebalance load
 		double t0 = (double) CLOCK();
 		this->RebalanceLoad();
-		MPI_Barrier(this->phreeqcrm_comm);
+        // MPI_Barrier(this->phreeqcrm_comm);
 		if (mpi_myself == 0 && mpi_tasks > 1)
 		{
 			std::ostringstream msg;
