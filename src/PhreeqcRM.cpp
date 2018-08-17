@@ -1090,7 +1090,7 @@ PhreeqcRM::Concentrations2SolutionsH2O(int n, const std::vector<double> &c)
 		cxxNameDouble nd;
 		for (k = 4; k < (int) components.size(); k++)
 		{
-			if (d[k-1] < 0.0) d[k-1] = 0.0;
+            // if (d[k-1] < 0.0) d[k-1] = 0.0;
 			nd.add(components[k].c_str(), d[k-1]);
 		}
 

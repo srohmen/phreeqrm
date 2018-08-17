@@ -1141,19 +1141,19 @@ cxxSolution::Update(LDBLE h_tot, LDBLE o_tot, LDBLE charge, const cxxNameDouble 
 	this->total_h = h_tot;
 	this->total_o = o_tot;
 	this->cb = charge;
-	this->mass_water = o_tot / 55.5;
+    // this->mass_water = o_tot / 55.5;
 
 	// Don`t bother to update activities?
 	this->Update(const_nd);
 	//this->totals = const_nd;
-	cxxNameDouble::iterator it;
-	for (it = this->totals.begin(); it != this->totals.end(); it++)
-	{
-		if (it->second < 1e-18)
-		{
-			it->second = 0.0;
-		}
-	}
+//	cxxNameDouble::iterator it;
+//	for (it = this->totals.begin(); it != this->totals.end(); it++)
+//	{
+//		if (it->second < 1e-18)
+//		{
+//			it->second = 0.0;
+//		}
+//	}
 }
 void
 cxxSolution::Update_activities(const cxxNameDouble &original_tot)
