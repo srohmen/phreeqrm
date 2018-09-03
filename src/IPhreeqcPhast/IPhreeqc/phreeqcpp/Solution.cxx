@@ -1141,7 +1141,9 @@ cxxSolution::Update(LDBLE h_tot, LDBLE o_tot, LDBLE charge, const cxxNameDouble 
 	this->total_h = h_tot;
 	this->total_o = o_tot;
 	this->cb = charge;
-    // this->mass_water = o_tot / 55.5;
+
+    assert(o_tot >= 0.0);
+    this->mass_water = o_tot / 55.5;
 
 	// Don`t bother to update activities?
 	this->Update(const_nd);
