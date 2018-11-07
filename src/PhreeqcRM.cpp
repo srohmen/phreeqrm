@@ -8029,7 +8029,7 @@ PhreeqcRM::RunString(bool workers, bool initial_phreeqc, bool utility, const std
 	}
 #endif
 	this->error_count = 0;
-	std::string input = input_string;
+    std::string& input = const_cast<std::string&>(input_string);
 	std::vector<int> flags;
 	flags.resize(5);
 	if (mpi_myself == 0)

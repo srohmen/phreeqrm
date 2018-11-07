@@ -865,8 +865,8 @@ int IPhreeqc::RunString(const char* input)
 		this->io_error_count = 0;
 
 		// create input stream
-		std::string s(input);
-		std::istringstream iss(s);
+        // std::string s(input);
+        std::istringstream iss(input);
 
 		// this may throw
 		this->do_run(sz_routine, &iss, NULL, NULL, NULL);
