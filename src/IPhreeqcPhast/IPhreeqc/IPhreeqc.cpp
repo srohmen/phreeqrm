@@ -847,6 +847,16 @@ int IPhreeqc::RunFile(const char* filename)
 	return this->PhreeqcPtr->get_input_errors();
 }
 
+struct StringBuf : std::streambuf
+{
+    StringBuf(const char* b, const char* e)
+    {
+        this->setg(const_cast<char*>(b),
+                   const_cast<char*>(b),
+                   const_cast<char*>(e));
+    }
+};
+
 int IPhreeqc::RunString(const char* input)
 {
 	static const char *sz_routine = "RunString";
@@ -865,8 +875,8 @@ int IPhreeqc::RunString(const char* input)
 		this->io_error_count = 0;
 
 		// create input stream
-        // std::string s(input);
-        std::istringstream iss(input);
+        StringBuf sbuf(input, input + strlen(input));
+        std::istream iss(&sbuf);
 
 		// this may throw
 		this->do_run(sz_routine, &iss, NULL, NULL, NULL);
