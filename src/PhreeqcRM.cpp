@@ -8100,7 +8100,7 @@ PhreeqcRM::RunString(bool workers, bool initial_phreeqc, bool utility, const std
 
 /* ---------------------------------------------------------------------- */
 IRM_RESULT
-PhreeqcRM::RunStringThread(int n, std::string & input)
+PhreeqcRM::RunStringThread(int n, const std::string & input)
 /* ---------------------------------------------------------------------- */
 {
 	try

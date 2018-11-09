@@ -3681,7 +3681,7 @@ protected:
 	void                                      RebalanceLoadPerCell(void);
 	IRM_RESULT                                RunCellsThread(int i);
 	IRM_RESULT                                RunFileThread(int n);
-	IRM_RESULT                                RunStringThread(int n, std::string & input);
+    IRM_RESULT                                RunStringThread(int n, const std::string& input);
 	IRM_RESULT                                RunCellsThreadNoPrint(int n);
 	void                                      Scale_solids(int n, int iphrq, double frac);
 	void                                      ScatterNchem(double *d_array);

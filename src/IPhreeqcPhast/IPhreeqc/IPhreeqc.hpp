@@ -694,6 +694,8 @@ public:
 	 */
 	int                      RunString(const char* input);
 
+    int RunStringStream(std::istream& input);
+
 	/**
 	 *  Sets a C callback function for Basic programs. The syntax for the Basic command is
 	 *  10 result = CALLBACK(x1, x2, string$)

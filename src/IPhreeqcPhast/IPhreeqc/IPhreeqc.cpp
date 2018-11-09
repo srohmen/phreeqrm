@@ -920,6 +920,67 @@ int IPhreeqc::RunString(const char* input)
 	return this->PhreeqcPtr->get_input_errors();
 }
 
+
+int IPhreeqc::RunStringStream(std::istream& input)
+{
+    static const char *sz_routine = "RunString";
+    try
+    {
+        // clear accumulated
+        //
+        this->ClearAccumulatedLines();
+        this->ClearAccumulated = false;
+
+        // these may throw
+        this->open_output_files(sz_routine);
+        this->check_database(sz_routine);
+
+        this->PhreeqcPtr->input_error = 0;
+        this->io_error_count = 0;
+
+        // this may throw
+        this->do_run(sz_routine, &input, NULL, NULL, NULL);
+    }
+    catch (IPhreeqcStop)
+    {
+        this->close_input_files();
+    }
+    catch(std::exception &e)
+    {
+        std::string errmsg("RunString: ");
+        errmsg += e.what();
+        try
+        {
+            this->PhreeqcPtr->error_msg(errmsg.c_str(), STOP); // throws PhreeqcStop
+        }
+        catch (IPhreeqcStop)
+        {
+            // do nothing
+        }
+        throw;
+    }
+    catch(...)
+    {
+        const char *errmsg = "RunString: An unhandled exception occured.\n";
+        try
+        {
+            this->PhreeqcPtr->error_msg(errmsg, STOP); // throws PhreeqcStop
+        }
+        catch (IPhreeqcStop)
+        {
+            // do nothing
+        }
+        throw;
+    }
+
+    this->close_output_files();
+    this->update_errors();
+    this->PhreeqcPtr->phrq_io->clear_istream();
+
+    return this->PhreeqcPtr->get_input_errors();
+}
+
+
 void IPhreeqc::SetBasicCallback(double (*fcn)(double x1, double x2, const char *str, void *cookie), void *cookie1)
 {
 	this->PhreeqcPtr->register_basic_callback(fcn, cookie1);
