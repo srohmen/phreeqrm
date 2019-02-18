@@ -1001,14 +1001,14 @@ PhreeqcRM::Concentrations2Solutions(int n, const std::vector<double> &c)
 	return Concentrations2SolutionsNoH2O(n, c);
 }
 
-#include <chrono>
+//#include <chrono>
 
 /* ---------------------------------------------------------------------- */
 void
 PhreeqcRM::Concentrations2SolutionsH2O(int n, const std::vector<double> &c)
 /* ---------------------------------------------------------------------- */
 {
-    auto timerStart = std::chrono::steady_clock::now();
+//    const auto timerStart = std::chrono::steady_clock::now();
 
 	// assumes H2O, total H, total O, and charge are transported
 
@@ -1023,8 +1023,29 @@ PhreeqcRM::Concentrations2SolutionsH2O(int n, const std::vector<double> &c)
     const size_t nComps = this->components.size();
     std::vector<double> d(nComps - 1);  // scratch space to convert from mass fraction to moles
 
+    cxxNameDouble nd;
+    for(size_t i = 4; i < nComps; ++i)
+    {
+        const std::string& name = components[i];
+        char key[MAX_LENGTH];
+        strcpy(key, name.c_str());
+        nd.insert(key, 0.0);
+    }
+
+    std::vector<cxxNameDouble::iterator> itVec;
+    for(size_t i = 4; i < nComps; ++i)
+    {
+        const std::string& name = components[i];
+        char key[MAX_LENGTH];
+        strcpy(key, name.c_str());
+        cxxNameDouble::iterator it = nd.find(key);
+        itVec.push_back(it);
+    }
+
     for (size_t j = start; j <= end; j++)
 	{
+
+//        const auto internalTimer = std::chrono::steady_clock::now();
 
 		// j is count_chem number
 #ifdef USE_MPI
@@ -1093,11 +1114,13 @@ PhreeqcRM::Concentrations2SolutionsH2O(int n, const std::vector<double> &c)
 
 		}
 		// update solution
-		cxxNameDouble nd;
+
         for (size_t k = 4; k < nComps; k++)
 		{
             // if (d[k-1] < 0.0) d[k-1] = 0.0;
-			nd.add(components[k].c_str(), d[k-1]);
+            // assuming names of components as unique
+            cxxNameDouble::iterator it = itVec[k-4];
+            it->second = d[k-1];
 		}
 
 		cxxSolution *soln_ptr = this->GetWorkers()[n]->Get_solution(j);
@@ -1108,21 +1131,20 @@ PhreeqcRM::Concentrations2SolutionsH2O(int n, const std::vector<double> &c)
 
 //        {
 //            const auto duration =
-//                    std::chrono::duration_cast<std::chrono::milliseconds>
-//                    (std::chrono::steady_clock::now() - timerStart );
-//            std::cout << "Update:\t" << duration.count() << " ms" << std::endl;
-//            timerStart = std::chrono::steady_clock::now();
+//                    std::chrono::duration_cast<std::chrono::nanoseconds>
+//                    (std::chrono::steady_clock::now() - internalTimer );
+//            std::cout << "Update:\t" << duration.count() << " us" << std::endl;
 //        }
 	}
 
 
-    {
-        const auto duration =
-                std::chrono::duration_cast<std::chrono::milliseconds>
-                (std::chrono::steady_clock::now() - timerStart );
-        std::cout << "Concentrations2SolutionsH2O:\t" << duration.count() << " ms" << std::endl;
-        timerStart = std::chrono::steady_clock::now();
-    }
+//    {
+//        const auto duration =
+//                std::chrono::duration_cast<std::chrono::milliseconds>
+//                (std::chrono::steady_clock::now() - timerStart );
+//        std::cout << "Concentrations2SolutionsH2O:\t" << duration.count() << " ms" << std::endl;
+
+//    }
 
 	return;
 }
