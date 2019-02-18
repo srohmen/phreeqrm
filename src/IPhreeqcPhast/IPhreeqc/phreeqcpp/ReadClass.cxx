@@ -705,22 +705,22 @@ run_as_cells(void)
             std::set < int >::const_iterator last = cells.end();
             --last;
 
-            const int firstCell = *first;
-            const int lastCell = *last;
-            const int nCells = lastCell - firstCell;
+            // const int firstCell = *first;
+            // const int lastCell = *last;
+            // const int nCells = lastCell - firstCell;
 
-            const size_t nMessages = 5;
-            if(nCells > 100)
-            {
-                const size_t step = nCells / nMessages;
-                const size_t pos = i - firstCell;
-                if(pos % step == 0)
-                {
-                    const double percentage = 100.0 * (double)(pos) / (double)nCells;
-                    std::cout << "Done " << std::fixed << std::setprecision(1)
-                              << percentage << " %. Starting cell: " << i << std::endl;
-                }
-            }
+            // const size_t nMessages = 5;
+            // if(nCells > 1000)
+            // {
+            //     const size_t step = nCells / nMessages;
+            //     const size_t pos = i - firstCell;
+            //     if(pos % step == 0)
+            //     {
+            //         const double percentage = 100.0 * (double)(pos) / (double)nCells;
+            //         std::cout << "Done " << std::fixed << std::setprecision(1)
+            //                   << percentage << " %. Starting cell: " << i << std::endl;
+            //     }
+            // }
         }
 
 		if (i < 0) continue;
