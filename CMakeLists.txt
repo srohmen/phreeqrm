@@ -1,13 +1,6 @@
-cmake_minimum_required (VERSION 2.8)
+cmake_minimum_required (VERSION 3.5)
 
-if (POLICY CMP0054)
-  cmake_policy(PUSH)
-  cmake_policy(SET CMP0054 OLD)
-endif()
 project (PhreeqcRM CXX C)
-if (POLICY CMP0054)
-  cmake_policy(POP)
-endif()
 
 # check if this is the root project
 if(CMAKE_PROJECT_NAME STREQUAL PROJECT_NAME)
@@ -64,13 +57,7 @@ find_package(OpenMP)
 # check for MPI
 option(PHREEQCRM_BUILD_MPI "Build MPI configuration" "OFF")
 if (PHREEQCRM_BUILD_MPI)
-  if (POLICY CMP0054)
-    cmake_policy(SET CMP0054 OLD)
-  endif()
-  find_package(MPI)
-  if (POLICY CMP0054)
-    cmake_policy(SET CMP0054 NEW)
-  endif()
+  find_package(MPI REQUIRED)
 endif (PHREEQCRM_BUILD_MPI)
 
 
